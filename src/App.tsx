@@ -11,12 +11,13 @@ import { STATUS_LABELS } from './domain/labels.ts'
 import type { NewTask } from './domain/newTask.ts'
 import type { Status, Task } from './domain/types.ts'
 import { useBoard } from './state/useBoard.ts'
+import { useFilters } from './state/useFilters.ts'
 import { useNotices } from './state/useNotices.ts'
 
 export function App() {
   const board = useBoard()
   const { notices, notify, dismiss } = useNotices()
-  const [filters, setFilters] = useState(EMPTY_FILTERS)
+  const [filters, setFilters] = useFilters()
   const [selectedStatus, setSelectedStatus] = useState<Status>('todo')
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [lastAddedId, setLastAddedId] = useState<number | null>(null)
