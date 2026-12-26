@@ -3,6 +3,7 @@ import { daysLate, formatDueDate, isOverdue } from '../domain/dueDate.ts'
 import { UNASSIGNED_LABEL } from '../domain/labels.ts'
 import { checkMove } from '../domain/moveRules.ts'
 import type { Task } from '../domain/types.ts'
+import { cardId } from './cardId.ts'
 import { PriorityLabel } from './PriorityLabel.tsx'
 import { SubtaskList } from './SubtaskList.tsx'
 import styles from './TaskCard.module.css'
@@ -90,8 +91,4 @@ function MoveFooter({ task, onMove }: { task: Task; onMove: () => void }) {
       </button>
     </div>
   )
-}
-
-export function cardId(taskId: number) {
-  return `gorev-${taskId}`
 }

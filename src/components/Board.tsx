@@ -2,7 +2,8 @@ import { compareByDueDate } from '../domain/dueDate.ts'
 import { STATUSES, STATUS_LABELS } from '../domain/labels.ts'
 import type { Status, Task, User } from '../domain/types.ts'
 import styles from './Board.module.css'
-import { TaskCard, cardId } from './TaskCard.tsx'
+import { cardId } from './cardId.ts'
+import { TaskCard } from './TaskCard.tsx'
 
 type Props = {
   tasks: Task[]

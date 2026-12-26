@@ -17,11 +17,12 @@ export function App() {
 
   function handleMove(task: Task) {
     const move = board.moveTask(task)
-    notify(
-      move.allowed
-        ? { kind: 'info', text: `“${task.title}” ${STATUS_LABELS[move.to]} sütununa taşındı` }
-        : { kind: 'error', text: `Taşınamadı: ${move.reason}` },
-    )
+    notify({
+      kind: 'info',
+      text: move.allowed
+        ? `${STATUS_LABELS[move.to]} sütununa taşındı: ${task.title}`
+        : `Taşınamadı: ${move.reason}`,
+    })
     return move.allowed
   }
 

@@ -30,8 +30,12 @@
 .text {
   flex: 1;
   min-width: 0;
-  padding: 6px 0;
+  margin: 6px 0;
   overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
 }
 
 .notice button {
