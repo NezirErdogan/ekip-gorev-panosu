@@ -1,10 +1,12 @@
 import { useState } from 'react'
 import styles from './App.module.css'
 import { Board } from './components/Board.tsx'
-import { LoadErrorMessage, LoadingMessage } from './components/BoardStatus.tsx'
+import { LoadErrorMessage, LoadingMessage, NoResultsMessage } from './components/BoardStatus.tsx'
+import { FilterBar } from './components/FilterBar.tsx'
 import { NewTaskDialog } from './components/NewTaskDialog.tsx'
 import { Notices } from './components/Notices.tsx'
 import { todayIso } from './domain/dueDate.ts'
+import { EMPTY_FILTERS, filterTasks } from './domain/filters.ts'
 import { STATUS_LABELS } from './domain/labels.ts'
 import type { NewTask } from './domain/newTask.ts'
 import type { Status, Task } from './domain/types.ts'
@@ -14,10 +16,16 @@ import { useNotices } from './state/useNotices.ts'
 export function App() {
   const board = useBoard()
   const { notices, notify, dismiss } = useNotices()
+  const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [selectedStatus, setSelectedStatus] = useState<Status>('todo')
   const [isDialogOpen, setIsDialogOpen] = useState(false)
   const [lastAddedId, setLastAddedId] = useState<number | null>(null)
   const today = todayIso()
+  const visibleTasks = filterTasks(board.tasks, filters)
+
+  function clearFilters() {
+    setFilters(EMPTY_FILTERS)
+  }
 
   function handleMove(task: Task) {
     const move = board.moveTask(task)
@@ -57,16 +65,28 @@ export function App() {
       {board.phase === 'loading' && <LoadingMessage />}
       {board.phase === 'error' && <LoadErrorMessage onRetry={board.reload} />}
       {board.phase === 'ready' && (
-        <Board
-          tasks={board.tasks}
-          users={board.users}
-          today={today}
-          selectedStatus={selectedStatus}
-          onSelectStatus={setSelectedStatus}
-          lastAddedId={lastAddedId}
-          onMove={handleMove}
-          onToggleSubtask={board.toggleSubtask}
-        />
+        <>
+          <FilterBar
+            filters={filters}
+            users={board.users}
+            onChange={setFilters}
+            onClear={clearFilters}
+          />
+          {visibleTasks.length === 0 ? (
+            <NoResultsMessage onClear={clearFilters} />
+          ) : (
+            <Board
+              tasks={visibleTasks}
+              users={board.users}
+              today={today}
+              selectedStatus={selectedStatus}
+              onSelectStatus={setSelectedStatus}
+              lastAddedId={lastAddedId}
+              onMove={handleMove}
+              onToggleSubtask={board.toggleSubtask}
+            />
+          )}
+        </>
       )}
 
       {isDialogOpen && (

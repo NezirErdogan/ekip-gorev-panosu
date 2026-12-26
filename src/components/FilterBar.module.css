@@ -1,0 +1,18 @@
+.bar {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) 180px 180px auto;
+  align-items: end;
+  gap: 12px;
+}
+
+@media (max-width: 767px) {
+  .bar {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .search,
+  .bar > button {
+    grid-column: 1 / -1;
+  }
+}
