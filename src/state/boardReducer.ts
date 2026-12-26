@@ -1,6 +1,5 @@
 import { checkMove } from '../domain/moveRules.ts'
-import type { NewTask } from '../domain/newTask.ts'
-import type { BoardData, Status, Task, User } from '../domain/types.ts'
+import type { BoardData, Task, User } from '../domain/types.ts'
 
 export type BoardState = {
   phase: 'loading' | 'error' | 'ready'
@@ -12,7 +11,7 @@ export type BoardAction =
   | { type: 'loadStarted' }
   | { type: 'loaded'; data: BoardData }
   | { type: 'loadFailed' }
-  | { type: 'taskAdded'; id: number; task: NewTask }
+  | { type: 'taskAdded'; task: Task }
   | { type: 'subtaskToggled'; taskId: number; subtaskId: number }
   | { type: 'taskMoved'; taskId: number }
 
@@ -29,10 +28,8 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
     case 'loadFailed':
       return { ...initialState, phase: 'error' }
 
-    case 'taskAdded': {
-      const task: Task = { ...action.task, id: action.id, status: 'todo', subtasks: [] }
-      return { ...state, tasks: [...state.tasks, task] }
-    }
+    case 'taskAdded':
+      return { ...state, tasks: [...state.tasks, action.task] }
 
     case 'subtaskToggled':
       return updateTask(state, action.taskId, (task) => {
@@ -49,13 +46,9 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
     case 'taskMoved':
       return updateTask(state, action.taskId, (task) => {
         const move = checkMove(task)
-        return move.allowed ? withStatus(task, move.to) : task
+        return move.allowed ? { ...task, status: move.to } : task
       })
   }
-}
-
-function withStatus(task: Task, status: Status): Task {
-  return { ...task, status }
 }
 
 function updateTask(state: BoardState, taskId: number, update: (task: Task) => Task): BoardState {

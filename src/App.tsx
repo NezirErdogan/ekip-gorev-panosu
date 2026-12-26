@@ -39,9 +39,16 @@ export function App() {
   }
 
   function handleCreate(task: NewTask) {
-    setLastAddedId(board.addTask(task))
+    const added = board.addTask(task)
+    const isVisible = filterTasks([added], filters).length > 0
+    setLastAddedId(added.id)
     setSelectedStatus('todo')
-    notify({ kind: 'info', text: `To Do sütununa eklendi: ${task.title}` })
+    notify({
+      kind: 'info',
+      text: isVisible
+        ? `To Do sütununa eklendi: ${task.title}`
+        : `Eklendi ama açık filtreler yüzünden görünmüyor: ${task.title}`,
+    })
   }
 
   return (

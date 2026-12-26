@@ -27,10 +27,11 @@ export function useBoard() {
     setLoadAttempt((attempt) => attempt + 1)
   }
 
-  function addTask(task: NewTask) {
+  function addTask(newTask: NewTask) {
     const id = Math.max(0, ...state.tasks.map((existing) => existing.id)) + 1
-    dispatch({ type: 'taskAdded', id, task })
-    return id
+    const task: Task = { ...newTask, id, status: 'todo', subtasks: [] }
+    dispatch({ type: 'taskAdded', task })
+    return task
   }
 
   function toggleSubtask(taskId: number, subtaskId: number) {
