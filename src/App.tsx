@@ -2,9 +2,11 @@ import { useState } from 'react'
 import styles from './App.module.css'
 import { Board } from './components/Board.tsx'
 import { LoadErrorMessage, LoadingMessage } from './components/BoardStatus.tsx'
+import { NewTaskDialog } from './components/NewTaskDialog.tsx'
 import { Notices } from './components/Notices.tsx'
 import { todayIso } from './domain/dueDate.ts'
 import { STATUS_LABELS } from './domain/labels.ts'
+import type { NewTask } from './domain/newTask.ts'
 import type { Status, Task } from './domain/types.ts'
 import { useBoard } from './state/useBoard.ts'
 import { useNotices } from './state/useNotices.ts'
@@ -13,6 +15,8 @@ export function App() {
   const board = useBoard()
   const { notices, notify, dismiss } = useNotices()
   const [selectedStatus, setSelectedStatus] = useState<Status>('todo')
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
+  const [lastAddedId, setLastAddedId] = useState<number | null>(null)
   const today = todayIso()
 
   function handleMove(task: Task) {
@@ -26,6 +30,12 @@ export function App() {
     return move.allowed
   }
 
+  function handleCreate(task: NewTask) {
+    setLastAddedId(board.addTask(task))
+    setSelectedStatus('todo')
+    notify({ kind: 'info', text: `To Do sütununa eklendi: ${task.title}` })
+  }
+
   return (
     <main className={styles.app}>
       <header className={styles.header}>
@@ -33,6 +43,15 @@ export function App() {
           <h1>Ekip Görev Panosu</h1>
           <p>Görevler tek yönde ilerler: To Do → In Progress → Done</p>
         </div>
+        {board.phase === 'ready' && (
+          <button
+            type="button"
+            className="button buttonPrimary"
+            onClick={() => setIsDialogOpen(true)}
+          >
+            Yeni görev
+          </button>
+        )}
       </header>
 
       {board.phase === 'loading' && <LoadingMessage />}
@@ -44,9 +63,18 @@ export function App() {
           today={today}
           selectedStatus={selectedStatus}
           onSelectStatus={setSelectedStatus}
-          lastAddedId={null}
+          lastAddedId={lastAddedId}
           onMove={handleMove}
           onToggleSubtask={board.toggleSubtask}
+        />
+      )}
+
+      {isDialogOpen && (
+        <NewTaskDialog
+          users={board.users}
+          today={today}
+          onCreate={handleCreate}
+          onClose={() => setIsDialogOpen(false)}
         />
       )}
 
