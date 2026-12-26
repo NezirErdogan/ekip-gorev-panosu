@@ -117,6 +117,7 @@ export function App() {
               today={today}
               selectedStatus={selectedStatus}
               onSelectStatus={setSelectedStatus}
+              lastAddedId={lastAddedId}
               onMove={handleMove}
               onDrop={handleDrop}
               onToggleSubtask={board.toggleSubtask}
