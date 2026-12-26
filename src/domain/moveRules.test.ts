@@ -5,44 +5,44 @@ import type { Status, Task } from './types.ts'
 function makeTask(status: Status, subtaskStates: boolean[] = []): Task {
   return {
     id: 1,
-    title: 'Örnek görev',
+    title: 'Sample task',
     assigneeId: 1,
     priority: 'medium',
     dueDate: null,
     status,
     subtasks: subtaskStates.map((isDone, index) => ({
       id: index + 1,
-      title: `Alt görev ${index + 1}`,
+      title: `Subtask ${index + 1}`,
       isDone,
     })),
   }
 }
 
 describe('checkMove', () => {
-  it('To Do görevini yalnızca In Progress durumuna ilerletir', () => {
+  it('moves a To Do task only to In Progress', () => {
     expect(checkMove(makeTask('todo'))).toEqual({ allowed: true, to: 'in_progress' })
   })
 
-  it('To Do görevinin açık alt görevleri başlamasını engellemez', () => {
+  it('lets a To Do task start with open subtasks', () => {
     expect(checkMove(makeTask('todo', [false, false])).allowed).toBe(true)
   })
 
-  it('alt görevi olmayan In Progress görevini Done yapar', () => {
+  it('completes an In Progress task without subtasks', () => {
     expect(checkMove(makeTask('in_progress'))).toEqual({ allowed: true, to: 'done' })
   })
 
-  it('bütün alt görevleri biten görevi Done yapar', () => {
+  it('completes a task when all subtasks are done', () => {
     expect(checkMove(makeTask('in_progress', [true, true]))).toEqual({ allowed: true, to: 'done' })
   })
 
-  it('tamamlanmamış alt görev varsa Done yapmaz ve sayısını söyler', () => {
+  it('blocks Done and reports how many subtasks are open', () => {
     expect(checkMove(makeTask('in_progress', [true, true, false]))).toEqual({
       allowed: false,
-      reason: '1 alt görev tamamlanmadı',
+      reason: '1 subtask is not done',
     })
   })
 
-  it('Done görevini taşımaz', () => {
+  it('does not move a Done task', () => {
     expect(checkMove(makeTask('done')).allowed).toBe(false)
   })
 })

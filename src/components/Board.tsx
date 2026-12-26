@@ -31,7 +31,7 @@ export function Board({
     tasks: tasks.filter((task) => task.status === status).sort(compareByDueDate),
   }))
 
-  // Taşınan kart listeden çıkınca klavye odağı sayfanın başına düşmesin.
+  // The moved card leaves this list; without this, keyboard focus would jump to the page start.
   function moveAndKeepFocus(column: Task[], index: number) {
     if (!onMove(column[index])) return
     const neighbor = column[index + 1] ?? column[index - 1]
@@ -41,7 +41,7 @@ export function Board({
 
   return (
     <>
-      <div className={styles.switcher} role="group" aria-label="Gösterilen sütun">
+      <div className={styles.switcher} role="group" aria-label="Visible column">
         {columns.map((column) => (
           <button
             key={column.status}
@@ -68,11 +68,11 @@ export function Board({
           >
             <h2 id={headingId(column.status)} tabIndex={-1} className={styles.heading}>
               {STATUS_LABELS[column.status]}{' '}
-              <span className={styles.total}>{column.tasks.length} görev</span>
+              <span className={styles.total}>{column.tasks.length}</span>
             </h2>
 
             <ul className={styles.list}>
-              {column.tasks.length === 0 && <li className={styles.empty}>Bu sütunda görev yok</li>}
+              {column.tasks.length === 0 && <li className={styles.empty}>No tasks in this column</li>}
               {column.tasks.map((task, index) => (
                 <li key={task.id}>
                   <TaskCard
@@ -94,5 +94,5 @@ export function Board({
 }
 
 function headingId(status: Status) {
-  return `sutun-${status}`
+  return `column-${status}`
 }

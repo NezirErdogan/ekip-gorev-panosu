@@ -9,7 +9,7 @@ type Props = {
 
 export function SubtaskList({ task, onToggle }: Props) {
   const total = task.subtasks.length
-  if (total === 0) return <p className={styles.none}>Alt görev yok</p>
+  if (total === 0) return <p className={styles.none}>No subtasks</p>
 
   const doneCount = total - openSubtaskCount(task)
 
@@ -17,7 +17,7 @@ export function SubtaskList({ task, onToggle }: Props) {
     <details className={styles.details}>
       <summary className={styles.summary}>
         <span>
-          Alt görevler{' '}
+          Subtasks{' '}
           <span className={styles.count}>
             {doneCount} / {total}
           </span>

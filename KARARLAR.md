@@ -1,68 +1,68 @@
-# Kararlar
+# Decisions
 
-## 1. Telefonda tek sütun, üstte sütun düğmeleri
+## 1. One column at a time on phones, with column buttons on top
 
-- **Karar:** 768 pikselden dar ekranda yalnızca seçilen sütun görünür. Üstte sabit duran To Do, In Progress ve Done düğmeleri sütunu değiştirir ve her sütunun görev sayısını gösterir. Kart taşınınca ekrandaki sütun değişmez; altta görevin nereye gittiği yazar.
-- **Neden:** To Do'da 103 görev var. Sütunları alt alta dizseydim Done'a ulaşmak için 150'den fazla kart kaydırmak gerekirdi. Görevler düğmeyle taşındığı için iki sütunu aynı anda görmek de şart değil.
-- **Alternatif:** Yana kaydırılan sütunlar. Hangi sütunda olduğun ve ötekilerde kaç görev olduğu kolay kaybolurdu.
-- **Bedeli:** Telefonda sütunlar yan yana karşılaştırılamaz. Taşınan kartı görmek için öteki sütuna geçmek gerekir.
+- **Decision:** Below 768 pixels only the selected column is visible. To Do, In Progress and Done buttons stay at the top, switch the column and show how many tasks each one has. After a move the visible column does not change; a message at the bottom says where the task went.
+- **Why:** To Do has 103 tasks. With stacked columns, reaching Done would mean scrolling past more than 150 cards. Tasks move with a button, so seeing two columns at once is not necessary.
+- **Alternative:** Columns that scroll sideways. It would be easy to lose track of which column you are in and how many tasks the others hold.
+- **Cost:** Columns cannot be compared side by side on a phone. To see a moved card you have to switch column.
 
-## 2. Taşıma kuralları tek fonksiyonda, hedef sütun parametre değil
+## 2. Move rules in one function that does not take a target column
 
-- **Karar:** Bütün kurallar `domain/moveRules.ts` içindeki `checkMove(task)` fonksiyonunda. Fonksiyon ya gidilecek durumu ya da engelin nedenini döner. Kart, düğmenin durumunu ve açıklamayı buradan alır; reducer da taşımadan önce aynı fonksiyonu çağırır.
-- **Neden:** Hedef dışarıdan verilmediği için "To Do'dan Done'a" ya da "geri taşı" isteği kodda yazılamaz bile. Kural iki yere kopyalanmadığı için ekranda yazan nedenle uygulanan kural ayrışamaz.
-- **Alternatif:** `moveTask(id, hedef)` yazıp geçersiz hedefleri reddetmek. Sürükle-bırak olsaydı bu gerekirdi, çünkü kullanıcı kartı herhangi bir sütuna bırakabilir.
-- **Bedeli:** İleride geri taşımaya izin verilirse fonksiyonun imzası değişir.
+- **Decision:** All rules live in `checkMove(task)` in `domain/moveRules.ts`. It returns either the next status or the reason the task is blocked. The card uses it for the button and the explanation, and the reducer calls it again before moving anything.
+- **Why:** Because the caller cannot pass a target, "To Do straight to Done" or "move back" cannot even be written in code. The rule exists once, so the reason on screen always matches the rule that is applied.
+- **Alternative:** `moveTask(id, target)` that rejects invalid targets. Drag and drop would need this, because a card can be dropped on any column.
+- **Cost:** If moving back is ever allowed, the function signature has to change.
 
-## 3. Durum için `useReducer`, ek kütüphane yok
+## 3. `useReducer` for state, no extra library
 
-- **Karar:** Panonun verisi `useBoard` içinde tek bir reducer'da. Bileşenler veriyi ve işlemleri prop olarak alır. Redux, Zustand ya da Context kullanmadım.
-- **Neden:** Tek ekran ve tek görev listesi var. Prop'lar kısa bir yoldan iniyor (App → Board → TaskCard → SubtaskList). Reducer saf fonksiyon olduğu için kaydedilemeyen taşımanın geri alınmasını ekran açmadan test edebildim.
-- **Alternatif:** Gerçek sunucu olsaydı TanStack Query kullanırdım; önbellek, yeniden deneme ve geri alma hazır gelirdi.
-- **Bedeli:** Her değişiklikte bütün kartlar yeniden çizilir. 200 görevde sorun görmedim; binlerce görevde kartları `memo` ile sarmak ya da listeyi parça parça çizmek gerekir.
+- **Decision:** Board data lives in one reducer inside `useBoard`. Components receive data and actions as props. No Redux, Zustand or Context.
+- **Why:** There is one screen and one task list, and props travel a short way (App → Board → TaskCard → SubtaskList). The reducer is a pure function, so I could test reverting an unsaved move without rendering anything.
+- **Alternative:** With a real server I would use TanStack Query, which brings caching, retries and rollback.
+- **Cost:** Every change redraws all cards. That is fine with 200 tasks; with thousands I would wrap cards in `memo` or render only the visible part of the list.
 
-## 4. Düzensiz veriyi düzeltmek yerine göstermek
+## 4. Show irregular data instead of repairing it
 
-- **Karar:** Veride 5 görevde atanan kişi, 6 görevde son tarih yok. 3 başlık yaklaşık 200 karakter, bir başlık da boşluk içermeyen uzun bir bağlantı. Eksikler kartta "Atanmamış" ve "Tarih yok" olarak yazar, atanmamış görevler ayrıca filtrelenebilir. Uzun başlıklar kesilmez, alt satıra geçer.
-- **Neden:** Sahipsiz görev, ekibin fark etmesi gereken bir bilgidir; varsayılan bir kişi atamak bunu gizlerdi. Benzer başlıklı çok görev olduğu için ("Ödeme formu: …") başlığı kesmek de görevleri ayırt etmeyi zorlaştırırdı.
-- **Alternatif:** Bu kayıtları serviste ayıklamak ya da başlığı iki satırda kesmek.
-- **Bedeli:** Uzun başlıklı kartlar telefonda çok yer kaplar.
+- **Decision:** 5 tasks have no assignee and 6 have no due date. 3 titles are about 200 characters long, and one is a long link without spaces. Cards show "Unassigned" and "No due date", and unassigned tasks have their own filter option. Long titles wrap instead of being cut.
+- **Why:** A task without an owner is something the team should notice; giving it a default person would hide that. Many titles start the same way ("Ödeme formu: …"), so cutting them would make tasks harder to tell apart.
+- **Alternative:** Dropping these records in the service, or cutting titles after two lines.
+- **Cost:** Cards with long titles take a lot of space on a phone.
 
-## 5. Taşınamayan görevin düğmesi görünür kalır
+## 5. The button of a blocked task stays visible
 
-- **Karar:** Açık alt görevi olan kartta "Done’a taşı" düğmesi soluk görünür, yanında "2 alt görev tamamlanmadı" yazar. Düğmede `disabled` yerine `aria-disabled` kullandım.
-- **Neden:** `disabled` düğmeye klavyeyle gelinemez; yalnızca klavye kullanan biri görevin neden ilerlemediğini öğrenemezdi. In Progress'teki 49 görevin 29'unda açık alt görev var; bu yüzden neden, tıklamadan önce görünmeli.
-- **Alternatif:** Düğmeyi gizlemek ya da nedeni yalnızca tıklayınca söylemek.
-- **Bedeli:** Tarayıcı tıklamayı kendisi engellemez. Bu yüzden kural tıklamada yeniden kontrol edilir.
+- **Decision:** A card with open subtasks shows a faded "Move to Done" button with "2 subtasks are not done" next to it. The button uses `aria-disabled` instead of `disabled`.
+- **Why:** The keyboard cannot reach a `disabled` button, so a keyboard user would not find out why the task is stuck. 29 of the 49 In Progress tasks have open subtasks, so the reason should be visible before clicking.
+- **Alternative:** Hiding the button, or giving the reason only after a click.
+- **Cost:** The browser does not block the click by itself, so the rule is checked again on click.
 
-## Düşünme sorusu: Mehmet'in kaydedilemeyen taşıması
+## Question: Mehmet's move that could not be saved
 
-**1. Mehmet ekranda ne görmeli?**
-Kart kendiliğinden eski sütununa dönmeli ve kapatana kadar kalan bir mesaj çıkmalı: hangi görev, nereye geri döndü ve "Tekrar dene" düğmesi. Kart Done'da kalırsa Mehmet işin bittiğini sanır, ekip ise bitmemiş görür. Mesajsız geri dönerse de Mehmet bunu fark etmeyebilir ya da kendi hatası sanabilir. Cevap beklenirken kartta "Kaydediliyor…" yazar, yani sonucun kesin olmadığı baştan bellidir.
+**1. What should Mehmet see?**
+The card should return to its old column by itself, with a message that stays until he closes it: which task, where it went back to, and a "Try again" button. If the card stayed in Done, Mehmet would think the work is finished while the team sees it as unfinished. If it returned without a message, he might not notice, or might think he did something wrong. While the answer is pending the card says "Saving…", so it is clear that the result is not final yet.
 
-**2. Kodda nasıl yönetirdim?**
-Bunu kodladım; `?hata=kaydet` ile görülebilir. `useBoard` içindeki `moveTask` önce `taskMoved` ile kartı taşır, sonra `saveTaskStatus` isteğini gönderir. İstek başarısız olursa `moveReverted` görevi önceki durumuna alır.
+**2. How would I handle it in code?**
+I built it; `?hata=save` shows it. `moveTask` in `useBoard` first moves the card with `taskMoved`, then sends `saveTaskStatus`. If the request fails, `moveReverted` puts that task back to its previous status.
 
-Panonun tamamını eski kopyasına döndürmedim, yalnızca o görevin durumunu geri aldım. Yoksa Mehmet'in o 2 saniyede başka görevlerde yaptığı değişiklikler de silinirdi. Cevap gelene kadar aynı kart yeniden taşınamaz; böylece aynı görev için iki istek yarışmaz.
+I revert only that task, not a snapshot of the whole board. Otherwise, anything Mehmet did to other tasks in those 2 seconds would be lost too. The same card cannot be moved again until the answer arrives, so two requests for one task never compete.
 
-Gerçek sunucuda hatanın türüne de bakardım. Bağlantı koptuysa "Tekrar dene" doğru öneridir; görevi başkası değiştirdiyse önce güncel hali çekmek gerekir.
+With a real server I would also look at the kind of error. "Try again" is right for a lost connection; if somebody else changed the task, the latest version has to be loaded first.
 
-## Ek özellikler
+## Extra features
 
-- **Hemen taşıma ve geri alma:** Yukarıdaki sorunun çalışan hali. Panoda en sık yapılan işlem taşıma olduğu için her seferinde 1 saniye beklemek yorucu olurdu.
-- **Filtrelerin adres satırında durması:** `?kisi=2&oncelik=high` gibi bir bağlantı ekipte paylaşılabilir ve sayfa yenilenince filtre kaybolmaz. Kütüphane kullanmadım, tarayıcının `URLSearchParams` nesnesi yetti.
-- **TypeScript:** `assigneeId: number | null` gibi tipler, verideki boş alanları kontrol etmeyi derleme sırasında zorunlu kıldı.
+- **Instant move with rollback:** The working version of the question above. Moving is the most common action on the board, and waiting 1 second each time would be tiring.
+- **Filters in the address bar:** A link such as `?assignee=2&priority=high` can be shared with the team, and filters survive a refresh. The browser's `URLSearchParams` was enough, so I added no library.
+- **TypeScript:** Types such as `assigneeId: number | null` made the compiler insist on handling the empty fields in the data.
 
-## Belgede yazmayan durumlar
+## Cases the brief does not cover
 
-- **Done görevin alt görevleri kilitli.** Geri açılabilseydi, tamamlanmamış alt görevi olan bir Done görevi oluşurdu.
-- **Atanmamış görev de taşınabilir.** Belgede bunu yasaklayan bir kural yok.
-- **Yeni görevde yalnızca başlık zorunlu.** Verideki görevlerde kişi ve tarih boş olabildiği için formda da öyle. Geçmiş tarih kabul edilmez, çünkü görev eklendiği anda gecikmiş olurdu.
-- **Kartlar son tarihe göre sıralanır,** tarihsizler sonda. Gecikenler böylece en üstte durur.
-- **Arama Türkçe karakterleri eşit sayar:** "odeme" yazınca "Ödeme" bulunur.
+- **Subtasks of a Done task are locked.** Reopening one would create a Done task with unfinished work.
+- **An unassigned task can be moved.** No rule in the brief forbids it.
+- **Only the title is required for a new task.** Assignee and date can be empty in the given data, so the form allows it too. Past dates are rejected, because the task would be late the moment it is added.
+- **Cards are sorted by due date,** with undated tasks last, so late tasks come first.
+- **Search ignores Turkish characters:** typing "odeme" finds "Ödeme".
 
-## Bilerek yapmadıklarım
+## Left out on purpose
 
-- **Sürükle-bırak:** Zorunlu değildi. Düğme hem telefonda hem klavyede aynı şekilde çalışıyor; sürükleme ikinci bir taşıma yolu ve ek kütüphane demekti.
-- **Hazır bileşen kütüphanesi:** İhtiyaç bir form penceresi ile birkaç düğmeydi. Form için tarayıcının `<dialog>` öğesi odağı ve Esc tuşunu kendisi yönetiyor.
-- **Alt görev ve yeni görev için kayıt isteği:** Sunucu olmadığı için bunlar yalnızca bellekte. İstek akışını en kritik işlem olan taşımada gösterdim.
+- **Drag and drop:** It was optional. The button works the same on a phone and with a keyboard; dragging would add a second way to move tasks and another library.
+- **A component library:** The need was one form dialog and a few buttons. The browser's `<dialog>` element already handles focus and Esc.
+- **Save requests for subtasks and new tasks:** With no server, these stay in memory. I showed the request flow on moving, the action where a wrong result matters most.

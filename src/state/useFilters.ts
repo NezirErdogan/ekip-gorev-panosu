@@ -2,9 +2,9 @@ import { useEffect, useState } from 'react'
 import type { Filters } from '../domain/filters.ts'
 
 const PARAM_NAMES: Record<keyof Filters, string> = {
-  search: 'ara',
-  assignee: 'kisi',
-  priority: 'oncelik',
+  search: 'search',
+  assignee: 'assignee',
+  priority: 'priority',
 }
 
 const FILTER_KEYS = Object.keys(PARAM_NAMES) as (keyof Filters)[]
@@ -18,7 +18,7 @@ export function useFilters() {
       if (filters[key] === '') url.searchParams.delete(PARAM_NAMES[key])
       else url.searchParams.set(PARAM_NAMES[key], filters[key])
     }
-    // push olsaydı her tuş vuruşu geri tuşuna bir adım eklerdi.
+    // pushState would add a Back button step for every keystroke.
     window.history.replaceState(null, '', url)
   }, [filters])
 

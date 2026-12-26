@@ -17,22 +17,22 @@ function ids(filters: Partial<typeof EMPTY_FILTERS>) {
 }
 
 describe('filterTasks', () => {
-  it('filtre yokken bütün görevleri döner', () => {
+  it('returns every task when no filter is set', () => {
     expect(ids({})).toEqual([1, 2, 3])
   })
 
-  it('aramada büyük-küçük harf ve Türkçe karakter farkını önemsemez', () => {
+  it('ignores case and Turkish characters when searching', () => {
     expect(ids({ search: 'ODEME' })).toEqual([1, 2])
     expect(ids({ search: 'api' })).toEqual([3])
     expect(ids({ search: 'SINIR' })).toEqual([3])
   })
 
-  it('arama ve filtreleri birlikte uygular', () => {
+  it('combines search and filters', () => {
     expect(ids({ search: 'ödeme', assignee: '2', priority: 'high' })).toEqual([1])
     expect(ids({ search: 'ödeme', priority: 'low' })).toEqual([])
   })
 
-  it('atanmamış görevleri filtreler', () => {
+  it('filters unassigned tasks', () => {
     expect(ids({ assignee: UNASSIGNED_FILTER })).toEqual([3])
   })
 })

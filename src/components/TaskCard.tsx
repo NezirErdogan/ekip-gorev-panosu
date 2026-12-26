@@ -1,4 +1,4 @@
-import { daysLate, formatDueDate, isOverdue } from '../domain/dueDate.ts'
+import { daysLate, formatDueDate } from '../domain/dueDate.ts'
 import { UNASSIGNED_LABEL } from '../domain/labels.ts'
 import { checkMove } from '../domain/moveRules.ts'
 import type { Task } from '../domain/types.ts'
@@ -24,14 +24,14 @@ export function TaskCard({
   onMove,
   onToggleSubtask,
 }: Props) {
-  const overdue = isOverdue(task, today)
+  const late = daysLate(task, today)
 
   return (
     <article
       id={cardId(task.id)}
       tabIndex={-1}
       aria-labelledby={`${cardId(task.id)}-title`}
-      className={overdue ? `${styles.card} ${styles.overdue}` : styles.card}
+      className={late > 0 ? `${styles.card} ${styles.overdue}` : styles.card}
     >
       <h3 id={`${cardId(task.id)}-title`} className={styles.title}>
         {task.title}
@@ -43,14 +43,16 @@ export function TaskCard({
         </span>
         <PriorityLabel priority={task.priority} />
         <span>{formatDueDate(task.dueDate)}</span>
-        {overdue && task.dueDate && (
-          <span className={styles.late}>{daysLate(task.dueDate, today)} gün gecikti</span>
+        {late > 0 && (
+          <span className={styles.late}>
+            {late} {late === 1 ? 'day' : 'days'} late
+          </span>
         )}
       </div>
 
       <SubtaskList task={task} onToggle={onToggleSubtask} />
 
-      {isSaving && <p className={styles.reason}>Kaydediliyor…</p>}
+      {isSaving && <p className={styles.reason}>Saving…</p>}
       {!isSaving && task.status !== 'done' && <MoveFooter task={task} onMove={onMove} />}
     </article>
   )
@@ -70,12 +72,12 @@ function MoveFooter({ task, onMove }: { task: Task; onMove: () => void }) {
       <button
         type="button"
         className={styles.move}
-        // disabled olsaydı klavyeyle düğmeye gelinemez, neden okunamazdı.
+        // With disabled, keyboard users could not reach the button and hear the reason.
         aria-disabled={!move.allowed}
         aria-describedby={move.allowed ? undefined : reasonId}
         onClick={onMove}
       >
-        {task.status === 'todo' ? 'In Progress’e taşı' : 'Done’a taşı'}
+        {task.status === 'todo' ? 'Move to In Progress' : 'Move to Done'}
         <span className="visuallyHidden">: {task.title}</span>
       </button>
     </div>

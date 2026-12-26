@@ -18,13 +18,13 @@ export function validateNewTask(task: NewTask, today: string): NewTaskErrors {
   const errors: NewTaskErrors = {}
 
   if (task.title === '') {
-    errors.title = 'Başlık yaz. Görevin panoda görünmesi için gerekli.'
+    errors.title = 'Enter a title so the team can recognise the task.'
   } else if (task.title.length > MAX_TITLE_LENGTH) {
-    errors.title = `Başlığı kısalt: ${task.title.length} karakter, en fazla ${MAX_TITLE_LENGTH} olabilir.`
+    errors.title = `Shorten the title: it has ${task.title.length} characters, the limit is ${MAX_TITLE_LENGTH}.`
   }
 
   if (task.dueDate !== null && task.dueDate < today) {
-    errors.dueDate = 'Son tarih geçmişte kalmış. Bugünü ya da ileri bir tarihi seç.'
+    errors.dueDate = 'This date is in the past. Choose today or a later date.'
   }
 
   return errors

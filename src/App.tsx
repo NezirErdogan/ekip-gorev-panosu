@@ -39,8 +39,8 @@ export function App() {
       kind: 'info',
       taskId: task.id,
       text: move.allowed
-        ? `${STATUS_LABELS[move.to]} sütununa taşındı: ${task.title}`
-        : `Taşınamadı: ${move.reason}`,
+        ? `Moved to ${STATUS_LABELS[move.to]}: ${task.title}`
+        : `Cannot move: ${move.reason}`,
     })
     return move.allowed
   }
@@ -49,7 +49,7 @@ export function App() {
     notify({
       kind: 'error',
       taskId: task.id,
-      text: `Kaydedilemedi, ${STATUS_LABELS[task.status]} sütununa geri alındı: ${task.title}`,
+      text: `Not saved, returned to ${STATUS_LABELS[task.status]}: ${task.title}`,
     })
   }
 
@@ -67,8 +67,8 @@ export function App() {
       kind: 'info',
       taskId: added.id,
       text: isVisible
-        ? `To Do sütununa eklendi: ${task.title}`
-        : `Eklendi ama açık filtreler yüzünden görünmüyor: ${task.title}`,
+        ? `Added to To Do: ${task.title}`
+        : `Added, but hidden by the current filters: ${task.title}`,
     })
   }
 
@@ -76,8 +76,8 @@ export function App() {
     <main className={styles.app}>
       <header className={styles.header}>
         <div>
-          <h1>Ekip Görev Panosu</h1>
-          <p>Görevler tek yönde ilerler: To&nbsp;Do → In&nbsp;Progress → Done</p>
+          <h1>Team Task Board</h1>
+          <p>Tasks move one way: To&nbsp;Do → In&nbsp;Progress → Done</p>
         </div>
         {board.phase === 'ready' && (
           <button
@@ -85,7 +85,7 @@ export function App() {
             className="button buttonPrimary"
             onClick={() => setIsDialogOpen(true)}
           >
-            Yeni görev
+            New task
           </button>
         )}
       </header>

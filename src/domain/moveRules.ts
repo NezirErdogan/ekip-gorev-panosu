@@ -17,12 +17,12 @@ export function openSubtaskCount(task: Task) {
 export function checkMove(task: Task): MoveCheck {
   const to = NEXT_STATUS[task.status]
   if (to === null) {
-    return { allowed: false, reason: 'Görev tamamlandı; geri taşınamaz' }
+    return { allowed: false, reason: 'Done tasks cannot be moved back' }
   }
 
   const openCount = openSubtaskCount(task)
   if (to === 'done' && openCount > 0) {
-    return { allowed: false, reason: `${openCount} alt görev tamamlanmadı` }
+    return { allowed: false, reason: openCount === 1 ? '1 subtask is not done' : `${openCount} subtasks are not done` }
   }
 
   return { allowed: true, to }

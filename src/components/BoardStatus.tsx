@@ -4,7 +4,7 @@ export function LoadingMessage() {
   return (
     <div className={styles.message} role="status">
       <div className={styles.spinner} aria-hidden="true" />
-      <p>Görevler yükleniyor…</p>
+      <p>Loading tasks…</p>
     </div>
   )
 }
@@ -12,10 +12,10 @@ export function LoadingMessage() {
 export function LoadErrorMessage({ onRetry }: { onRetry: () => void }) {
   return (
     <div className={styles.message} role="alert">
-      <h2>Görevler yüklenemedi</h2>
-      <p>Sunucudan cevap alınamadı. Bağlantını kontrol edip yeniden dene.</p>
+      <h2>Tasks could not be loaded</h2>
+      <p>The server did not respond. Check your connection and try again.</p>
       <button type="button" className="button buttonPrimary" onClick={onRetry}>
-        Tekrar dene
+        Try again
       </button>
     </div>
   )
@@ -24,10 +24,10 @@ export function LoadErrorMessage({ onRetry }: { onRetry: () => void }) {
 export function NoResultsMessage({ onClear }: { onClear: () => void }) {
   return (
     <div className={styles.message}>
-      <h2>Eşleşen görev yok</h2>
-      <p>Aramayı kısaltabilir ya da filtreleri kaldırabilirsin.</p>
+      <h2>No matching tasks</h2>
+      <p>Try a shorter search or remove the filters.</p>
       <button type="button" className="button" onClick={onClear}>
-        Arama ve filtreleri temizle
+        Clear search and filters
       </button>
     </div>
   )

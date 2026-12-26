@@ -6,7 +6,7 @@ export type Filters = {
   priority: string
 }
 
-export const UNASSIGNED_FILTER = 'yok'
+export const UNASSIGNED_FILTER = 'none'
 export const EMPTY_FILTERS: Filters = { search: '', assignee: '', priority: '' }
 
 export function hasActiveFilter(filters: Filters) {

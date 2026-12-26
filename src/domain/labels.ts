@@ -11,9 +11,9 @@ export const STATUS_LABELS: Record<Status, string> = {
 export const PRIORITIES: Priority[] = ['high', 'medium', 'low']
 
 export const PRIORITY_LABELS: Record<Priority, string> = {
-  high: 'Yüksek',
-  medium: 'Orta',
-  low: 'Düşük',
+  high: 'High',
+  medium: 'Medium',
+  low: 'Low',
 }
 
-export const UNASSIGNED_LABEL = 'Atanmamış'
+export const UNASSIGNED_LABEL = 'Unassigned'

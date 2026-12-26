@@ -36,7 +36,7 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
 
     case 'subtaskToggled':
       return updateTask(state, action.taskId, (task) => {
-        // Done bir görevde alt görev geri açılırsa "açık alt görevle Done olunmaz" kuralı bozulur.
+        // Reopening a subtask here would leave a Done task with unfinished work.
         if (task.status === 'done') return task
         return {
           ...task,
@@ -59,7 +59,7 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
     case 'moveSaved':
       return withoutSaving(state, action.taskId)
 
-    // Panonun eski kopyasına dönmek, bu sırada yapılan başka değişiklikleri de silerdi.
+    // Restoring a snapshot of the whole board would also undo changes made in the meantime.
     case 'moveReverted':
       return updateTask(withoutSaving(state, action.taskId), action.taskId, (task) => ({
         ...task,

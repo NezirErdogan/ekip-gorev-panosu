@@ -28,10 +28,10 @@ export function NewTaskDialog({ users, today, onCreate, onClose }: Props) {
     const task = readForm(form)
     const foundErrors = validateNewTask(task, today)
 
-    // Yarım yazılan tarihi tarayıcı boş değer olarak verir; "tarih yok" sayılmasın.
+    // Browsers report a half-typed date as empty; do not treat it as "no due date".
     const dueDateInput = form.elements.namedItem('dueDate') as HTMLInputElement
     if (dueDateInput.validity.badInput) {
-      foundErrors.dueDate = 'Tarih eksik ya da hatalı. Gün, ay ve yılı tamamla ya da alanı boşalt.'
+      foundErrors.dueDate = 'The date is incomplete. Fill in day, month and year, or clear the field.'
     }
 
     setErrors(foundErrors)
@@ -49,14 +49,14 @@ export function NewTaskDialog({ users, today, onCreate, onClose }: Props) {
     <dialog
       ref={dialogRef}
       className={styles.dialog}
-      aria-labelledby="yeni-gorev-basligi"
+      aria-labelledby="new-task-heading"
       onClose={onClose}
     >
       <form className={styles.form} noValidate onSubmit={handleSubmit}>
-        <h2 id="yeni-gorev-basligi">Yeni görev</h2>
+        <h2 id="new-task-heading">New task</h2>
 
         <div className="field">
-          <label htmlFor="title">Başlık</label>
+          <label htmlFor="title">Title</label>
           <input
             id="title"
             name="title"
@@ -70,7 +70,7 @@ export function NewTaskDialog({ users, today, onCreate, onClose }: Props) {
 
         <div className={styles.pair}>
           <label className="field">
-            Atanan kişi
+            Assignee
             <select name="assigneeId">
               <option value="">{UNASSIGNED_LABEL}</option>
               {users.map((user) => (
@@ -82,7 +82,7 @@ export function NewTaskDialog({ users, today, onCreate, onClose }: Props) {
           </label>
 
           <label className="field">
-            Öncelik
+            Priority
             <select name="priority" defaultValue="medium">
               {PRIORITIES.map((priority) => (
                 <option key={priority} value={priority}>
@@ -95,7 +95,7 @@ export function NewTaskDialog({ users, today, onCreate, onClose }: Props) {
 
         <div className="field">
           <label htmlFor="dueDate">
-            Son tarih <span className={styles.optional}>(isteğe bağlı)</span>
+            Due date <span className={styles.optional}>(optional)</span>
           </label>
           <input
             id="dueDate"
@@ -110,10 +110,10 @@ export function NewTaskDialog({ users, today, onCreate, onClose }: Props) {
 
         <div className={styles.actions}>
           <button type="button" className="button" onClick={() => dialogRef.current?.close()}>
-            Vazgeç
+            Cancel
           </button>
           <button type="submit" className="button buttonPrimary">
-            Görevi ekle
+            Add task
           </button>
         </div>
       </form>

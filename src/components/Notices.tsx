@@ -31,11 +31,11 @@ export function Notices({ notices, onDismiss, onRetryMove }: Props) {
           <p className={styles.text}>{notice.text}</p>
           {notice.kind === 'error' && (
             <button type="button" onClick={() => onRetryMove(notice.taskId)}>
-              Tekrar dene
+              Try again
             </button>
           )}
           <button type="button" onClick={() => onDismiss(notice.id)}>
-            Kapat
+            Dismiss
           </button>
         </div>
       ))}

@@ -6,13 +6,13 @@ import type { BoardAction, BoardState } from './boardReducer.ts'
 function makeTask(id: number, status: Status, subtaskDone?: boolean): Task {
   return {
     id,
-    title: `Görev ${id}`,
+    title: `Task ${id}`,
     assigneeId: 1,
     priority: 'low',
     dueDate: null,
     status,
     subtasks:
-      subtaskDone === undefined ? [] : [{ id: 10, title: 'Alt görev', isDone: subtaskDone }],
+      subtaskDone === undefined ? [] : [{ id: 10, title: 'Subtask', isDone: subtaskDone }],
   }
 }
 
@@ -21,13 +21,13 @@ function run(tasks: Task[], ...actions: BoardAction[]): BoardState {
 }
 
 describe('boardReducer', () => {
-  it('kuralın izin vermediği taşımayı arayüz istese de uygulamaz', () => {
+  it('ignores a move that breaks a rule, whatever the UI asks for', () => {
     const state = run([makeTask(1, 'in_progress', false)], { type: 'taskMoved', taskId: 1 })
     expect(state.tasks[0].status).toBe('in_progress')
     expect(state.savingIds).toEqual([])
   })
 
-  it('kaydedilemeyen taşımayı geri alırken diğer görevlerdeki değişikliği korur', () => {
+  it('reverts an unsaved move without touching other tasks', () => {
     const state = run(
       [makeTask(1, 'in_progress'), makeTask(2, 'todo')],
       { type: 'taskMoved', taskId: 1 },
@@ -38,7 +38,7 @@ describe('boardReducer', () => {
     expect(state.savingIds).toEqual([2])
   })
 
-  it('Done görevinin alt görevini geri açmaz', () => {
+  it('does not reopen a subtask of a Done task', () => {
     const state = run([makeTask(1, 'done', true)], {
       type: 'subtaskToggled',
       taskId: 1,

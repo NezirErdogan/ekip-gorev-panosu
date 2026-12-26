@@ -12,17 +12,17 @@ const data: BoardData = {
   tasks: [
     {
       id: 1,
-      title: 'Raporu hazırla',
+      title: 'Prepare the report',
       assigneeId: 1,
       priority: 'high',
       dueDate: null,
       status: 'in_progress',
-      subtasks: [{ id: 101, title: 'Taslağı yaz', isDone: false }],
+      subtasks: [{ id: 101, title: 'Write the draft', isDone: false }],
     },
   ],
 }
 
-// jsdom <dialog> öğesinin showModal/close metotlarını desteklemiyor.
+// jsdom does not implement showModal and close on <dialog>.
 HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
   this.open = true
 }
@@ -42,50 +42,50 @@ function column(name: string) {
   return within(screen.getByRole('region', { name: new RegExp(`^${name}`) }))
 }
 
-describe('Pano', () => {
-  it('yükleme hatasını gösterir, "Tekrar dene" ile panoyu açar', async () => {
+describe('Board', () => {
+  it('shows a load error and opens the board after "Try again"', async () => {
     vi.mocked(fetchBoard).mockRejectedValueOnce(new Error())
     render(<App />)
-    await userEvent.click(await screen.findByRole('button', { name: 'Tekrar dene' }))
-    expect(await screen.findByText('Raporu hazırla')).toBeTruthy()
+    await userEvent.click(await screen.findByRole('button', { name: 'Try again' }))
+    expect(await screen.findByText('Prepare the report')).toBeTruthy()
   })
 
-  it('açık alt görev bitmeden Done yapmaz, bitince yapar', async () => {
+  it('allows Done only after the open subtask is finished', async () => {
     render(<App />)
-    const moveButton = await screen.findByRole('button', { name: /Done’a taşı/ })
+    const moveButton = await screen.findByRole('button', { name: /Move to Done/ })
 
     await userEvent.click(moveButton)
-    expect(screen.getByText('Taşınamadı: 1 alt görev tamamlanmadı')).toBeTruthy()
-    expect(column('In Progress').getByText('Raporu hazırla')).toBeTruthy()
+    expect(screen.getByText('Cannot move: 1 subtask is not done')).toBeTruthy()
+    expect(column('In Progress').getByText('Prepare the report')).toBeTruthy()
 
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Taslağı yaz', hidden: true }))
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Write the draft', hidden: true }))
     await userEvent.click(moveButton)
-    expect(column('Done').getByText('Raporu hazırla')).toBeTruthy()
+    expect(column('Done').getByText('Prepare the report')).toBeTruthy()
   })
 
-  it('taşıma kaydedilemezse kartı eski sütununa döndürür ve bunu söyler', async () => {
+  it('returns the card to its column and says so when a move is not saved', async () => {
     vi.mocked(saveTaskStatus).mockRejectedValueOnce(new Error())
     render(<App />)
-    await screen.findByText('Raporu hazırla')
-    await userEvent.click(screen.getByRole('checkbox', { name: 'Taslağı yaz', hidden: true }))
-    await userEvent.click(screen.getByRole('button', { name: /Done’a taşı/ }))
+    await screen.findByText('Prepare the report')
+    await userEvent.click(screen.getByRole('checkbox', { name: 'Write the draft', hidden: true }))
+    await userEvent.click(screen.getByRole('button', { name: /Move to Done/ }))
 
-    expect(await screen.findByText(/Kaydedilemedi, In Progress sütununa geri alındı/)).toBeTruthy()
-    expect(column('In Progress').getByText('Raporu hazırla')).toBeTruthy()
+    expect(await screen.findByText(/Not saved, returned to In Progress/)).toBeTruthy()
+    expect(column('In Progress').getByText('Prepare the report')).toBeTruthy()
   })
 
-  it('yalnızca klavyeyle görev ekler; başlık boşsa neyin eksik olduğunu söyler', async () => {
+  it('adds a task with the keyboard only and explains a missing title', async () => {
     render(<App />)
-    const openButton = await screen.findByRole('button', { name: 'Yeni görev' })
+    const openButton = await screen.findByRole('button', { name: 'New task' })
     openButton.focus()
     await userEvent.keyboard('{Enter}')
 
-    const title = screen.getByRole('textbox', { name: 'Başlık' })
+    const title = screen.getByRole('textbox', { name: 'Title' })
     title.focus()
     await userEvent.keyboard('{Enter}')
-    expect(screen.getByText(/Başlık yaz/)).toBeTruthy()
+    expect(screen.getByText(/Enter a title/)).toBeTruthy()
 
-    await userEvent.keyboard('Sunumu bitir{Enter}')
-    expect(column('To Do').getByText('Sunumu bitir')).toBeTruthy()
+    await userEvent.keyboard('Finish the slides{Enter}')
+    expect(column('To Do').getByText('Finish the slides')).toBeTruthy()
   })
 })

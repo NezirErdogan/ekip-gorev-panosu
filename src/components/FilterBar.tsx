@@ -15,7 +15,7 @@ export function FilterBar({ filters, users, onChange, onClear }: Props) {
   return (
     <div className={styles.bar} role="search">
       <label className={`field ${styles.search}`}>
-        Başlıkta ara
+        Search titles
         <input
           type="search"
           value={filters.search}
@@ -24,12 +24,12 @@ export function FilterBar({ filters, users, onChange, onClear }: Props) {
       </label>
 
       <label className="field">
-        Atanan kişi
+        Assignee
         <select
           value={filters.assignee}
           onChange={(event) => onChange({ ...filters, assignee: event.target.value })}
         >
-          <option value="">Herkes</option>
+          <option value="">Everyone</option>
           {users.map((user) => (
             <option key={user.id} value={user.id}>
               {user.name}
@@ -40,12 +40,12 @@ export function FilterBar({ filters, users, onChange, onClear }: Props) {
       </label>
 
       <label className="field">
-        Öncelik
+        Priority
         <select
           value={filters.priority}
           onChange={(event) => onChange({ ...filters, priority: event.target.value })}
         >
-          <option value="">Hepsi</option>
+          <option value="">All</option>
           {PRIORITIES.map((priority) => (
             <option key={priority} value={priority}>
               {PRIORITY_LABELS[priority]}
@@ -56,7 +56,7 @@ export function FilterBar({ filters, users, onChange, onClear }: Props) {
 
       {hasActiveFilter(filters) && (
         <button type="button" className="button" onClick={onClear}>
-          Temizle
+          Clear
         </button>
       )}
     </div>
