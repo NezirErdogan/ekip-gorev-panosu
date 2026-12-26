@@ -12,6 +12,7 @@ type Props = {
   task: Task
   assigneeName: string | undefined
   today: string
+  isSaving: boolean
   /** Yeni eklenen kart: uzun listede kaybolmasın diye odağı alır. */
   focusOnMount: boolean
   onMove: () => void
@@ -22,6 +23,7 @@ export function TaskCard({
   task,
   assigneeName,
   today,
+  isSaving,
   focusOnMount,
   onMove,
   onToggleSubtask,
@@ -59,7 +61,8 @@ export function TaskCard({
 
       <SubtaskList task={task} onToggle={onToggleSubtask} />
 
-      {task.status !== 'done' && <MoveFooter task={task} onMove={onMove} />}
+      {isSaving && <p className={styles.reason}>Kaydediliyor…</p>}
+      {!isSaving && task.status !== 'done' && <MoveFooter task={task} onMove={onMove} />}
     </article>
   )
 }

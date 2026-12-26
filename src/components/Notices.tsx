@@ -7,10 +7,11 @@ const INFO_DURATION_MS = 6000
 type Props = {
   notices: Notice[]
   onDismiss: (id: number) => void
+  onRetryMove: (taskId: number) => void
 }
 
 /** Ekran okuyucunun değişikliği duyurabilmesi için bölge boşken de sayfada durur. */
-export function Notices({ notices, onDismiss }: Props) {
+export function Notices({ notices, onDismiss, onRetryMove }: Props) {
   const infoId = notices.find((notice) => notice.kind === 'info')?.id
 
   useEffect(() => {
@@ -29,6 +30,11 @@ export function Notices({ notices, onDismiss }: Props) {
           className={notice.kind === 'error' ? `${styles.notice} ${styles.error}` : styles.notice}
         >
           <p className={styles.text}>{notice.text}</p>
+          {notice.kind === 'error' && (
+            <button type="button" onClick={() => onRetryMove(notice.taskId)}>
+              Tekrar dene
+            </button>
+          )}
           <button type="button" onClick={() => onDismiss(notice.id)}>
             Kapat
           </button>

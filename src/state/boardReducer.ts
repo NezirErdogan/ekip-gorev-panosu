@@ -1,10 +1,12 @@
 import { checkMove } from '../domain/moveRules.ts'
-import type { BoardData, Task, User } from '../domain/types.ts'
+import type { BoardData, Status, Task, User } from '../domain/types.ts'
 
 export type BoardState = {
   phase: 'loading' | 'error' | 'ready'
   users: User[]
   tasks: Task[]
+  /** Taşıması ekranda görünen ama sunucudan cevabı beklenen görevler. */
+  savingIds: number[]
 }
 
 export type BoardAction =
@@ -14,8 +16,10 @@ export type BoardAction =
   | { type: 'taskAdded'; task: Task }
   | { type: 'subtaskToggled'; taskId: number; subtaskId: number }
   | { type: 'taskMoved'; taskId: number }
+  | { type: 'moveSaved'; taskId: number }
+  | { type: 'moveReverted'; taskId: number; previousStatus: Status }
 
-export const initialState: BoardState = { phase: 'loading', users: [], tasks: [] }
+export const initialState: BoardState = { phase: 'loading', users: [], tasks: [], savingIds: [] }
 
 export function boardReducer(state: BoardState, action: BoardAction): BoardState {
   switch (action.type) {
@@ -23,7 +27,7 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
       return initialState
 
     case 'loaded':
-      return { phase: 'ready', users: action.data.users, tasks: action.data.tasks }
+      return { ...initialState, phase: 'ready', ...action.data }
 
     case 'loadFailed':
       return { ...initialState, phase: 'error' }
@@ -43,12 +47,31 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
         }
       })
 
-    case 'taskMoved':
-      return updateTask(state, action.taskId, (task) => {
-        const move = checkMove(task)
-        return move.allowed ? { ...task, status: move.to } : task
-      })
+    case 'taskMoved': {
+      const task = state.tasks.find((candidate) => candidate.id === action.taskId)
+      const move = task && checkMove(task)
+      if (!move?.allowed) return state
+      return {
+        ...updateTask(state, action.taskId, (moved) => ({ ...moved, status: move.to })),
+        savingIds: [...state.savingIds, action.taskId],
+      }
+    }
+
+    case 'moveSaved':
+      return withoutSaving(state, action.taskId)
+
+    // Bütün panoyu eski haline döndürmek bu sırada yapılan başka değişiklikleri silerdi;
+    // yalnızca ilgili görevin durumu geri alınır.
+    case 'moveReverted':
+      return updateTask(withoutSaving(state, action.taskId), action.taskId, (task) => ({
+        ...task,
+        status: action.previousStatus,
+      }))
   }
+}
+
+function withoutSaving(state: BoardState, taskId: number): BoardState {
+  return { ...state, savingIds: state.savingIds.filter((id) => id !== taskId) }
 }
 
 function updateTask(state: BoardState, taskId: number, update: (task: Task) => Task): BoardState {

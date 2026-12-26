@@ -15,8 +15,8 @@ import { useFilters } from './state/useFilters.ts'
 import { useNotices } from './state/useNotices.ts'
 
 export function App() {
-  const board = useBoard()
   const { notices, notify, dismiss } = useNotices()
+  const board = useBoard(handleMoveFailed)
   const [filters, setFilters] = useFilters()
   const [selectedStatus, setSelectedStatus] = useState<Status>('todo')
   const [isDialogOpen, setIsDialogOpen] = useState(false)
@@ -32,11 +32,25 @@ export function App() {
     const move = board.moveTask(task)
     notify({
       kind: 'info',
+      taskId: task.id,
       text: move.allowed
         ? `${STATUS_LABELS[move.to]} sütununa taşındı: ${task.title}`
         : `Taşınamadı: ${move.reason}`,
     })
     return move.allowed
+  }
+
+  function handleMoveFailed(task: Task) {
+    notify({
+      kind: 'error',
+      taskId: task.id,
+      text: `Kaydedilemedi, ${STATUS_LABELS[task.status]} sütununa geri alındı: ${task.title}`,
+    })
+  }
+
+  function handleRetryMove(taskId: number) {
+    const task = board.tasks.find((candidate) => candidate.id === taskId)
+    if (task) handleMove(task)
   }
 
   function handleCreate(task: NewTask) {
@@ -46,6 +60,7 @@ export function App() {
     setSelectedStatus('todo')
     notify({
       kind: 'info',
+      taskId: added.id,
       text: isVisible
         ? `To Do sütununa eklendi: ${task.title}`
         : `Eklendi ama açık filtreler yüzünden görünmüyor: ${task.title}`,
@@ -86,6 +101,7 @@ export function App() {
             <Board
               tasks={visibleTasks}
               users={board.users}
+              savingIds={board.savingIds}
               today={today}
               selectedStatus={selectedStatus}
               onSelectStatus={setSelectedStatus}
@@ -106,7 +122,7 @@ export function App() {
         />
       )}
 
-      <Notices notices={notices} onDismiss={dismiss} />
+      <Notices notices={notices} onDismiss={dismiss} onRetryMove={handleRetryMove} />
     </main>
   )
 }

@@ -8,6 +8,7 @@ import { TaskCard } from './TaskCard.tsx'
 type Props = {
   tasks: Task[]
   users: User[]
+  savingIds: number[]
   today: string
   /** Telefonda görünen sütun. Geniş ekranda üç sütun da görünür. */
   selectedStatus: Status
@@ -21,6 +22,7 @@ type Props = {
 export function Board({
   tasks,
   users,
+  savingIds,
   today,
   selectedStatus,
   onSelectStatus,
@@ -81,6 +83,7 @@ export function Board({
                     task={task}
                     assigneeName={users.find((user) => user.id === task.assigneeId)?.name}
                     today={today}
+                    isSaving={savingIds.includes(task.id)}
                     focusOnMount={task.id === lastAddedId}
                     onMove={() => moveAndKeepFocus(column.tasks, index)}
                     onToggleSubtask={(subtaskId) => onToggleSubtask(task.id, subtaskId)}
