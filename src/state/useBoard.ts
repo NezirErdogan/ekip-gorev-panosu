@@ -26,9 +26,14 @@ export function useBoard(onMoveFailed: (task: Task) => void) {
     setLoadAttempt((attempt) => attempt + 1)
   }
 
-  function addTask(newTask: NewTask) {
+  function addTask({ subtaskTitles, ...fields }: NewTask) {
     const id = Math.max(0, ...state.tasks.map((existing) => existing.id)) + 1
-    const task: Task = { ...newTask, id, status: 'todo', subtasks: [] }
+    const subtasks = subtaskTitles.map((title, index) => ({
+      id: id * 100 + index + 1,
+      title,
+      isDone: false,
+    }))
+    const task: Task = { ...fields, id, status: 'todo', subtasks }
     dispatch({ type: 'taskAdded', task })
     return task
   }

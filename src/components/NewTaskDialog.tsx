@@ -31,11 +31,14 @@ export function NewTaskDialog({ users, today, onCreate, onClose }: Props) {
     // Browsers report a half-typed date as empty; do not treat it as "no due date".
     const dueDateInput = form.elements.namedItem('dueDate') as HTMLInputElement
     if (dueDateInput.validity.badInput) {
-      foundErrors.dueDate = 'The date is incomplete. Fill in day, month and year, or clear the field.'
+      foundErrors.dueDate =
+        'The date is incomplete. Fill in day, month and year, or clear the field.'
     }
 
     setErrors(foundErrors)
-    const firstInvalid = foundErrors.title ? 'title' : foundErrors.dueDate ? 'dueDate' : null
+    const firstInvalid = (['title', 'dueDate', 'subtasks'] as const).find(
+      (name) => foundErrors[name],
+    )
     if (firstInvalid) {
       ;(form.elements.namedItem(firstInvalid) as HTMLInputElement).focus()
       return
@@ -108,6 +111,20 @@ export function NewTaskDialog({ users, today, onCreate, onClose }: Props) {
           <FieldError id="dueDate-error" message={errors.dueDate} />
         </div>
 
+        <div className="field">
+          <label htmlFor="subtasks">
+            Subtasks <span className={styles.optional}>(optional, one per line)</span>
+          </label>
+          <textarea
+            id="subtasks"
+            name="subtasks"
+            rows={3}
+            aria-invalid={errors.subtasks !== undefined}
+            aria-describedby="subtasks-error"
+          />
+          <FieldError id="subtasks-error" message={errors.subtasks} />
+        </div>
+
         <div className={styles.actions}>
           <button type="button" className="button" onClick={() => dialogRef.current?.close()}>
             Cancel
@@ -138,5 +155,9 @@ function readForm(form: HTMLFormElement): NewTask {
     assigneeId: assigneeId === '' ? null : Number(assigneeId),
     priority: data.get('priority') as Priority,
     dueDate: dueDate === '' ? null : dueDate,
+    subtaskTitles: String(data.get('subtasks'))
+      .split('\n')
+      .map((line) => line.trim())
+      .filter((line) => line !== ''),
   }
 }

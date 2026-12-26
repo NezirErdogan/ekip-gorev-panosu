@@ -102,7 +102,11 @@ describe('Board', () => {
     await userEvent.keyboard('{Enter}')
     expect(screen.getByText(/Enter a title/)).toBeTruthy()
 
-    await userEvent.keyboard('Finish the slides{Enter}')
+    await userEvent.keyboard('Finish the slides')
+    await userEvent.type(screen.getByRole('textbox', { name: /Subtasks/ }), 'Outline\n\nPictures')
+    title.focus()
+    await userEvent.keyboard('{Enter}')
     expect(column('To Do').getByText('Finish the slides')).toBeTruthy()
+    expect(column('To Do').getByText('0 / 2')).toBeTruthy()
   })
 })

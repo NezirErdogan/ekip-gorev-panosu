@@ -44,7 +44,8 @@ ul {
 
 button,
 input,
-select {
+select,
+textarea {
   font: inherit;
   color: inherit;
 }
@@ -89,7 +90,8 @@ button {
 }
 
 .field input,
-.field select {
+.field select,
+.field textarea {
   width: 100%;
   min-height: 44px;
   padding: 0 12px;
@@ -98,6 +100,11 @@ button {
   background: var(--surface);
   font-size: 1rem;
   font-weight: 400;
+}
+
+.field textarea {
+  padding-block: 8px;
+  resize: vertical;
 }
 
 .field [aria-invalid='true'] {
