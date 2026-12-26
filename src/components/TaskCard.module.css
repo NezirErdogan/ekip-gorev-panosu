@@ -17,7 +17,6 @@
   border-color: var(--danger);
 }
 
-/* Uzun başlıklar ve boşluksuz bağlantılar kartı taşırmasın. */
 .title {
   font-size: 1rem;
   font-weight: 600;

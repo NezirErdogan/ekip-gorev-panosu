@@ -14,7 +14,6 @@ export type NewTaskErrors = {
 
 export const MAX_TITLE_LENGTH = 120
 
-/** Yalnızca başlık zorunludur; verideki görevlerde de atanan kişi ve tarih boş olabiliyor. */
 export function validateNewTask(task: NewTask, today: string): NewTaskErrors {
   const errors: NewTaskErrors = {}
 

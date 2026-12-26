@@ -13,10 +13,6 @@ type Props = {
   onClose: () => void
 }
 
-/**
- * Tarayıcının <dialog> öğesi: odağı içeride tutmayı, Esc ile kapanmayı ve
- * kapanınca odağı açan düğmeye geri vermeyi kendisi yapar.
- */
 export function NewTaskDialog({ users, today, onCreate, onClose }: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null)
   const [errors, setErrors] = useState<NewTaskErrors>({})

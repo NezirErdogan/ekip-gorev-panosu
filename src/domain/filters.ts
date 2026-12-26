@@ -1,9 +1,7 @@
 import type { Task } from './types.ts'
 
-/** Boş metin "filtre yok" demektir. */
 export type Filters = {
   search: string
-  /** Kullanıcı id'si ya da UNASSIGNED_FILTER. */
   assignee: string
   priority: string
 }
@@ -15,10 +13,6 @@ export function hasActiveFilter(filters: Filters) {
   return filters.search.trim() !== '' || filters.assignee !== '' || filters.priority !== ''
 }
 
-/**
- * "ödeme", "ODEME" ve "Ödeme" aynı sayılsın diye harfleri küçültür,
- * aksanları ve ı/i farkını kaldırır.
- */
 function normalize(text: string) {
   return text
     .toLocaleLowerCase('tr')

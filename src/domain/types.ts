@@ -16,10 +16,8 @@ export type Subtask = {
 export type Task = {
   id: number
   title: string
-  /** Veride atanmamış görevler var. */
   assigneeId: number | null
   priority: Priority
-  /** YYYY-AA-GG. Veride tarihi olmayan görevler var. */
   dueDate: string | null
   status: Status
   subtasks: Subtask[]

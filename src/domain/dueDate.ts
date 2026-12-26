@@ -9,10 +9,7 @@ const dateFormat = new Intl.DateTimeFormat('tr-TR', {
   timeZone: 'UTC',
 })
 
-/**
- * Kullanıcının saat dilimindeki bugün, YYYY-AA-GG.
- * toISOString() UTC verdiği için Türkiye'de gece 00:00-03:00 arasında dünü gösterirdi.
- */
+// toISOString() UTC verir; Türkiye'de gece 00:00-03:00 arasında dünü gösterirdi.
 export function todayIso(now = new Date()) {
   const month = String(now.getMonth() + 1).padStart(2, '0')
   const day = String(now.getDate()).padStart(2, '0')
@@ -31,7 +28,6 @@ export function formatDueDate(dueDate: string | null) {
   return dueDate === null ? 'Tarih yok' : dateFormat.format(new Date(dueDate))
 }
 
-/** En yakın tarih önce, tarihsiz görevler sonda. */
 export function compareByDueDate(a: Task, b: Task) {
   if (a.dueDate === b.dueDate) return a.id - b.id
   if (a.dueDate === null) return 1

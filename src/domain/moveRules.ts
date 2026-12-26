@@ -14,10 +14,6 @@ export function openSubtaskCount(task: Task) {
   return task.subtasks.filter((subtask) => !subtask.isDone).length
 }
 
-/**
- * Taşıma kurallarının tek yeri. Hedef durum parametre olarak alınmaz;
- * böylece adım atlamak ya da geri taşımak ifade bile edilemez.
- */
 export function checkMove(task: Task): MoveCheck {
   const to = NEXT_STATUS[task.status]
   if (to === null) {

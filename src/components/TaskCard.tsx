@@ -56,10 +56,6 @@ export function TaskCard({
   )
 }
 
-/**
- * Taşınamayan görevin düğmesi `disabled` değil `aria-disabled`: klavyeyle
- * üzerine gelinebilir ve ekran okuyucu nedenini okur.
- */
 function MoveFooter({ task, onMove }: { task: Task; onMove: () => void }) {
   const move = checkMove(task)
   const reasonId = `${cardId(task.id)}-reason`
@@ -74,6 +70,7 @@ function MoveFooter({ task, onMove }: { task: Task; onMove: () => void }) {
       <button
         type="button"
         className={styles.move}
+        // disabled olsaydı klavyeyle düğmeye gelinemez, neden okunamazdı.
         aria-disabled={!move.allowed}
         aria-describedby={move.allowed ? undefined : reasonId}
         onClick={onMove}

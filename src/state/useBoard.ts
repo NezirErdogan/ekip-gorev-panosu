@@ -6,7 +6,6 @@ import type { NewTask } from '../domain/newTask.ts'
 import type { Task } from '../domain/types.ts'
 import { boardReducer, initialState } from './boardReducer.ts'
 
-/** Panonun verisi ve üzerinde yapılabilen işlemler. */
 export function useBoard(onMoveFailed: (task: Task) => void) {
   const [state, dispatch] = useReducer(boardReducer, initialState)
   const [loadAttempt, setLoadAttempt] = useState(0)
@@ -38,10 +37,6 @@ export function useBoard(onMoveFailed: (task: Task) => void) {
     dispatch({ type: 'subtaskToggled', taskId, subtaskId })
   }
 
-  /**
-   * Kural izin veriyorsa görevi bir adım ilerletir; vermiyorsa nedenini döner.
-   * Kart hemen taşınır, kayıt arkadan gider; kayıt başarısızsa kart eski sütununa döner.
-   */
   function moveTask(task: Task): MoveCheck {
     const move = checkMove(task)
     if (move.allowed) {

@@ -9,7 +9,6 @@ const PARAM_NAMES: Record<keyof Filters, string> = {
 
 const FILTER_KEYS = Object.keys(PARAM_NAMES) as (keyof Filters)[]
 
-/** Filtreleri adres satırında tutar: yenilemede korunur, bağlantı olarak paylaşılabilir. */
 export function useFilters() {
   const [filters, setFilters] = useState(readFromUrl)
 
@@ -19,7 +18,7 @@ export function useFilters() {
       if (filters[key] === '') url.searchParams.delete(PARAM_NAMES[key])
       else url.searchParams.set(PARAM_NAMES[key], filters[key])
     }
-    // Her tuş vuruşu geçmişe yeni sayfa eklemesin diye push değil replace.
+    // push olsaydı her tuş vuruşu geri tuşuna bir adım eklerdi.
     window.history.replaceState(null, '', url)
   }, [filters])
 

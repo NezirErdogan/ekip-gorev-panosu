@@ -25,7 +25,6 @@ export function App() {
   const today = todayIso()
   const visibleTasks = filterTasks(board.tasks, filters)
 
-  // Yeni kart 100+ görevlik listede kaybolmasın: ekrana gelir ve klavye odağını alır.
   useEffect(() => {
     if (lastAddedId !== null) document.getElementById(cardId(lastAddedId))?.focus()
   }, [lastAddedId])

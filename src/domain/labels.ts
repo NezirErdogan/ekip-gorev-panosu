@@ -1,6 +1,5 @@
 import type { Priority, Status } from './types.ts'
 
-/** Sütunların ekrandaki sırası. */
 export const STATUSES: Status[] = ['todo', 'in_progress', 'done']
 
 export const STATUS_LABELS: Record<Status, string> = {

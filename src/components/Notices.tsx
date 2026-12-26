@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useEffectEvent } from 'react'
 import type { Notice } from '../state/useNotices.ts'
 import styles from './Notices.module.css'
 
@@ -10,16 +10,15 @@ type Props = {
   onRetryMove: (taskId: number) => void
 }
 
-/** Ekran okuyucunun değişikliği duyurabilmesi için bölge boşken de sayfada durur. */
 export function Notices({ notices, onDismiss, onRetryMove }: Props) {
   const infoId = notices.find((notice) => notice.kind === 'info')?.id
 
+  const dismiss = useEffectEvent(onDismiss)
+
   useEffect(() => {
     if (infoId === undefined) return
-    const timer = setTimeout(() => onDismiss(infoId), INFO_DURATION_MS)
+    const timer = setTimeout(() => dismiss(infoId), INFO_DURATION_MS)
     return () => clearTimeout(timer)
-    // onDismiss her çizimde yenilenir; süre yalnızca yeni mesajla baştan başlamalı.
-    // oxlint-disable-next-line react/exhaustive-deps
   }, [infoId])
 
   return (

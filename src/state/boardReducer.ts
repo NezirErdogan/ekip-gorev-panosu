@@ -5,7 +5,6 @@ export type BoardState = {
   phase: 'loading' | 'error' | 'ready'
   users: User[]
   tasks: Task[]
-  /** Taşıması ekranda görünen ama sunucudan cevabı beklenen görevler. */
   savingIds: number[]
 }
 
@@ -60,8 +59,7 @@ export function boardReducer(state: BoardState, action: BoardAction): BoardState
     case 'moveSaved':
       return withoutSaving(state, action.taskId)
 
-    // Bütün panoyu eski haline döndürmek bu sırada yapılan başka değişiklikleri silerdi;
-    // yalnızca ilgili görevin durumu geri alınır.
+    // Panonun eski kopyasına dönmek, bu sırada yapılan başka değişiklikleri de silerdi.
     case 'moveReverted':
       return updateTask(withoutSaving(state, action.taskId), action.taskId, (task) => ({
         ...task,

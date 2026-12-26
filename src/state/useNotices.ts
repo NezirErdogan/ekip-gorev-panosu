@@ -2,16 +2,11 @@ import { useState } from 'react'
 
 export type Notice = {
   id: number
-  /** error: taşıma kaydedilemedi, yeniden denenebilir. */
   kind: 'info' | 'error'
   taskId: number
   text: string
 }
 
-/**
- * Yeni bildirim önceki bilgi mesajının ve aynı görevin eski bildiriminin yerini alır.
- * Diğer görevlerin hataları kullanıcı kapatana kadar kalır.
- */
 export function useNotices() {
   const [notices, setNotices] = useState<Notice[]>([])
 

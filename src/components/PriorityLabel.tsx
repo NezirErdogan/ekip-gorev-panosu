@@ -3,7 +3,6 @@ import type { Priority } from '../domain/types.ts'
 
 const FILLED_BARS: Record<Priority, number> = { low: 1, medium: 2, high: 3 }
 
-/** Öncelik yalnızca renkle değil, çubuk sayısı ve yazıyla da anlatılır. */
 export function PriorityLabel({ priority }: { priority: Priority }) {
   return (
     <span>

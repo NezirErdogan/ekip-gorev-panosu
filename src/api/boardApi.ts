@@ -6,7 +6,7 @@ function wait() {
   return new Promise((resolve) => setTimeout(resolve, DELAY_MS))
 }
 
-/** Hata simülasyonu adres satırından açılır: ?hata=1 (yükleme) ya da ?hata=kaydet (taşıma). */
+// ?hata=1 yüklemeyi, ?hata=kaydet taşımayı başarısız yapar.
 function simulatedFailure() {
   return new URLSearchParams(window.location.search).get('hata')
 }
@@ -20,7 +20,6 @@ export async function fetchBoard(): Promise<BoardData> {
   return data as BoardData
 }
 
-/** Gerçek sunucu olmadığı için gelen değer kullanılmaz; yalnızca cevap taklit edilir. */
 export async function saveTaskStatus(_taskId: number, _status: Status): Promise<void> {
   await wait()
   if (simulatedFailure() === 'kaydet') {

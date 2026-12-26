@@ -10,10 +10,8 @@ type Props = {
   users: User[]
   savingIds: number[]
   today: string
-  /** Telefonda görünen sütun. Geniş ekranda üç sütun da görünür. */
   selectedStatus: Status
   onSelectStatus: (status: Status) => void
-  /** Görev gerçekten taşındıysa true döner. */
   onMove: (task: Task) => boolean
   onToggleSubtask: (taskId: number, subtaskId: number) => void
 }
@@ -33,7 +31,7 @@ export function Board({
     tasks: tasks.filter((task) => task.status === status).sort(compareByDueDate),
   }))
 
-  /** Taşınan kart listeden çıkınca klavye odağı sayfanın başına düşmesin diye komşu karta geçer. */
+  // Taşınan kart listeden çıkınca klavye odağı sayfanın başına düşmesin.
   function moveAndKeepFocus(column: Task[], index: number) {
     if (!onMove(column[index])) return
     const neighbor = column[index + 1] ?? column[index - 1]
