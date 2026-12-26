@@ -7,11 +7,11 @@
 - **Alternative:** Columns that scroll sideways. It would be easy to lose track of which column you are in and how many tasks the others hold.
 - **Cost:** Columns cannot be compared side by side on a phone. To see a moved card you have to switch column.
 
-## 2. Move rules in one function that does not take a target column
+## 2. Move rules in one place, and moves that carry no target
 
-- **Decision:** All rules live in `checkMove(task)` in `domain/moveRules.ts`. It returns either the next status or the reason the task is blocked. The card uses it for the button and the explanation, and the reducer calls it again before moving anything.
-- **Why:** Because the caller cannot pass a target, "To Do straight to Done" or "move back" cannot even be written in code. The rule exists once, so the reason on screen always matches the rule that is applied.
-- **Alternative:** `moveTask(id, target)` that rejects invalid targets. Drag and drop would need this, because a card can be dropped on any column.
+- **Decision:** All rules live in `domain/moveRules.ts`. `checkMove(task)` returns either the next status or the reason the task is blocked. The card uses it for the button and the explanation, and the reducer calls it again before moving anything. Dragging can end on any column, so `checkMoveTo(task, target)` first compares the target with the next status and then asks `checkMove`.
+- **Why:** The action that moves a task carries no target, so "To Do straight to Done" or "move back" cannot reach the state even if a component has a bug. The rule exists once, so the reason on screen always matches the rule that is applied.
+- **Alternative:** One `moveTask(id, target)` for everything. The button would then have to work out the target itself, which is part of the rule.
 - **Cost:** If moving back is ever allowed, the function signature has to change.
 
 ## 3. `useReducer` for state, no extra library
@@ -49,6 +49,7 @@ With a real server I would also look at the kind of error. "Try again" is right 
 
 ## Extra features
 
+- **Drag and drop:** On a desktop, dragging a card to the next column is faster than finding its button. While dragging, the column says whether the card can be dropped there or why not, so the rules stay visible. I used the browser's own drag events instead of a library, because cards only change column and are not reordered. The button stays: these events do not work with a keyboard or reliably on phones. The cost is that text on a card can no longer be selected with the mouse.
 - **Instant move with rollback:** The working version of the question above. Moving is the most common action on the board, and waiting 1 second each time would be tiring.
 - **Filters in the address bar:** A link such as `?assignee=2&priority=high` can be shared with the team, and filters survive a refresh. The browser's `URLSearchParams` was enough, so I added no library.
 - **TypeScript:** Types such as `assigneeId: number | null` made the compiler insist on handling the empty fields in the data.
@@ -63,6 +64,5 @@ With a real server I would also look at the kind of error. "Try again" is right 
 
 ## Left out on purpose
 
-- **Drag and drop:** It was optional. The button works the same on a phone and with a keyboard; dragging would add a second way to move tasks and another library.
 - **A component library:** The need was one form dialog and a few buttons. The browser's `<dialog>` element already handles focus and Esc.
 - **Save requests for subtasks and new tasks:** With no server, these stay in memory. I showed the request flow on moving, the action where a wrong result matters most.

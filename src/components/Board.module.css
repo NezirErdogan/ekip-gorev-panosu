@@ -12,6 +12,27 @@
   min-height: 0;
 }
 
+.dropAllowed,
+.dropBlocked {
+  border-radius: var(--radius);
+  outline: 2px dashed var(--accent);
+  outline-offset: 4px;
+}
+
+.dropBlocked {
+  outline-color: var(--danger);
+}
+
+.dropHint {
+  margin-left: auto;
+  font-size: 0.875rem;
+  color: var(--accent);
+}
+
+.dropBlocked .dropHint {
+  color: var(--danger);
+}
+
 .heading {
   display: flex;
   align-items: baseline;

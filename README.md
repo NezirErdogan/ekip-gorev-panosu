@@ -37,7 +37,7 @@ The service waits about 1 second per request. Errors are switched on from the ad
 
 ## What you can do
 
-- Move a task one step forward. A task with open subtasks cannot be Done, and the card says why.
+- Move a task one step forward, with its button or by dragging it to the next column with the mouse. A task with open subtasks cannot be Done, and the card says why.
 - Open the subtasks of a task and tick them off.
 - Add a task. Only the title is required.
 - Search titles and filter by assignee and priority. Filters stay in the address bar and survive a refresh.

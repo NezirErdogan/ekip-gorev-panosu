@@ -14,6 +14,8 @@ type Props = {
   isSaving: boolean
   onMove: () => void
   onToggleSubtask: (subtaskId: number) => void
+  onDragStart: () => void
+  onDragEnd: () => void
 }
 
 export function TaskCard({
@@ -23,6 +25,8 @@ export function TaskCard({
   isSaving,
   onMove,
   onToggleSubtask,
+  onDragStart,
+  onDragEnd,
 }: Props) {
   const late = daysLate(task, today)
 
@@ -30,6 +34,14 @@ export function TaskCard({
     <article
       id={cardId(task.id)}
       tabIndex={-1}
+      draggable={!isSaving}
+      onDragStart={(event) => {
+        // Firefox starts a drag only when it carries data.
+        event.dataTransfer.setData('text/plain', task.title)
+        event.dataTransfer.effectAllowed = 'move'
+        onDragStart()
+      }}
+      onDragEnd={onDragEnd}
       aria-labelledby={`${cardId(task.id)}-title`}
       className={late > 0 ? `${styles.card} ${styles.overdue}` : styles.card}
     >

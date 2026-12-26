@@ -9,6 +9,7 @@ import { Notices } from './components/Notices.tsx'
 import { todayIso } from './domain/dueDate.ts'
 import { EMPTY_FILTERS, filterTasks } from './domain/filters.ts'
 import { STATUS_LABELS } from './domain/labels.ts'
+import { checkMoveTo } from './domain/moveRules.ts'
 import type { NewTask } from './domain/newTask.ts'
 import type { Status, Task } from './domain/types.ts'
 import { useBoard } from './state/useBoard.ts'
@@ -43,6 +44,12 @@ export function App() {
         : `Cannot move: ${move.reason}`,
     })
     return move.allowed
+  }
+
+  function handleDrop(task: Task, target: Status) {
+    const move = checkMoveTo(task, target)
+    if (move.allowed) handleMove(task)
+    else notify({ kind: 'info', taskId: task.id, text: `Cannot move: ${move.reason}` })
   }
 
   function handleMoveFailed(task: Task) {
@@ -111,6 +118,7 @@ export function App() {
               selectedStatus={selectedStatus}
               onSelectStatus={setSelectedStatus}
               onMove={handleMove}
+              onDrop={handleDrop}
               onToggleSubtask={board.toggleSubtask}
             />
           )}

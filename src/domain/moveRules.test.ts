@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkMove } from './moveRules.ts'
+import { checkMove, checkMoveTo } from './moveRules.ts'
 import type { Status, Task } from './types.ts'
 
 function makeTask(status: Status, subtaskStates: boolean[] = []): Task {
@@ -44,5 +44,30 @@ describe('checkMove', () => {
 
   it('does not move a Done task', () => {
     expect(checkMove(makeTask('done')).allowed).toBe(false)
+  })
+})
+
+describe('checkMoveTo', () => {
+  it('accepts only the next column', () => {
+    expect(checkMoveTo(makeTask('todo'), 'in_progress')).toEqual({
+      allowed: true,
+      to: 'in_progress',
+    })
+    expect(checkMoveTo(makeTask('todo'), 'done').allowed).toBe(false)
+    expect(checkMoveTo(makeTask('done'), 'in_progress').allowed).toBe(false)
+  })
+
+  it('gives the direction as the reason when a task with open subtasks is dragged back', () => {
+    expect(checkMoveTo(makeTask('in_progress', [false]), 'todo')).toEqual({
+      allowed: false,
+      reason: 'Tasks move one step at a time and never back',
+    })
+  })
+
+  it('still requires finished subtasks for Done', () => {
+    expect(checkMoveTo(makeTask('in_progress', [false]), 'done')).toEqual({
+      allowed: false,
+      reason: '1 subtask is not done',
+    })
   })
 })
