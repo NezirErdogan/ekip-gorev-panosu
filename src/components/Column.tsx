@@ -8,7 +8,7 @@ import { cardId } from './cardId.ts'
 import styles from './Column.module.css'
 import { TaskCard } from './TaskCard.tsx'
 
-const PAGE_SIZE = 30
+const PAGE_SIZE = 10
 
 type Props = {
   status: Status
@@ -47,10 +47,7 @@ export function Column({
   const [limit, setLimit] = useState(PAGE_SIZE)
 
   // A new task may sort below the limit, and the user should still see it.
-  const lastAddedIndex = tasks.findIndex((task) => task.id === lastAddedId)
-  if (lastAddedIndex >= limit) setLimit(lastAddedIndex + 1)
-
-  const shownTasks = tasks.slice(0, limit)
+  const shownTasks = tasks.filter((task, index) => index < limit || task.id === lastAddedId)
   const hiddenCount = tasks.length - shownTasks.length
   const headingId = `column-${status}`
 
@@ -63,7 +60,7 @@ export function Column({
   }
 
   function showMore() {
-    const firstNewTask = tasks[shownTasks.length]
+    const firstNewTask = tasks[limit]
     // The card has to be on the page before it can take focus.
     flushSync(() => setLimit(limit + PAGE_SIZE))
     document.getElementById(cardId(firstNewTask.id))?.focus({ preventScroll: true })

@@ -40,7 +40,7 @@ The service waits about 1 second per request. Errors are switched on from the ad
 - Move a task one step forward, with its button or by dragging it to the next column with the mouse. A task with open subtasks cannot be Done, and the card says why.
 - Open the subtasks of a task and tick them off.
 - Add a task. Only the title is required.
-- See the 30 most urgent cards of each column first, and the rest with "Show more".
+- See the 10 most urgent cards of each column first, and the rest with "Show more".
 - Search titles and filter by assignee and priority. Filters stay in the address bar and survive a refresh.
 - Do all of this with the keyboard: Tab to move around, Enter to press, Space to tick a subtask, Esc to close the form.
 

@@ -74,8 +74,8 @@ describe('Board', () => {
     expect(column('In Progress').getByText('Prepare the report')).toBeTruthy()
   })
 
-  it('shows 30 cards per column and the rest on request', async () => {
-    const tasks = Array.from({ length: 35 }, (_, index) => ({
+  it('shows 10 cards per column and the rest on request', async () => {
+    const tasks = Array.from({ length: 15 }, (_, index) => ({
       ...data.tasks[0],
       id: index + 1,
       title: `Task ${index + 1}`,
@@ -84,11 +84,11 @@ describe('Board', () => {
     render(<App />)
 
     const showMore = await screen.findByRole('button', { name: 'Show 5 more (5 hidden)' })
-    expect(screen.getAllByRole('article')).toHaveLength(30)
+    expect(screen.getAllByRole('article')).toHaveLength(10)
 
     await userEvent.click(showMore)
-    expect(screen.getAllByRole('article')).toHaveLength(35)
-    expect(document.activeElement).toBe(screen.getByRole('article', { name: 'Task 31' }))
+    expect(screen.getAllByRole('article')).toHaveLength(15)
+    expect(document.activeElement).toBe(screen.getByRole('article', { name: 'Task 11' }))
   })
 
   it('adds a task with the keyboard only and explains a missing title', async () => {

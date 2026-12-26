@@ -3,7 +3,7 @@
 ## 1. One column at a time on phones, with column buttons on top
 
 - **Decision:** Below 768 pixels only the selected column is visible. To Do, In Progress and Done buttons stay at the top, switch the column and show how many tasks each one has. After a move the visible column does not change; a message at the bottom says where the task went.
-- **Why:** To Do has 103 tasks and In Progress has 49. With stacked columns, even the first 30 cards of each would put Done 60 cards away. Tasks move with a button, so seeing two columns at once is not necessary.
+- **Why:** To Do has 103 tasks and In Progress has 49. With stacked columns, every "Show more" would push the columns below further away. Tasks move with a button, so seeing two columns at once is not necessary.
 - **Alternative:** Columns that scroll sideways. It would be easy to lose track of which column you are in and how many tasks the others hold.
 - **Cost:** Columns cannot be compared side by side on a phone. To see a moved card you have to switch column.
 
@@ -19,7 +19,7 @@
 - **Decision:** Board data lives in one reducer inside `useBoard`. Components receive data and actions as props. No Redux, Zustand or Context.
 - **Why:** There is one screen and one task list, and props travel a short way (App → Board → TaskCard → SubtaskList). The reducer is a pure function, so I could test reverting an unsaved move without rendering anything.
 - **Alternative:** With a real server I would use TanStack Query, which brings caching, retries and rollback.
-- **Cost:** Every change redraws all visible cards. That is fine with at most 30 per column at the start; if people often opened hundreds, I would wrap cards in `memo`.
+- **Cost:** Every change redraws all visible cards. That is fine with at most 10 per column at the start; if people often opened hundreds, I would wrap cards in `memo`.
 
 ## 4. Show irregular data instead of repairing it
 
@@ -51,7 +51,7 @@ With a real server I would also look at the kind of error. "Try again" is right 
 
 - **Drag and drop:** On a desktop, dragging a card to the next column is faster than finding its button. While dragging, the column says whether the card can be dropped there or why not, so the rules stay visible. I used the browser's own drag events instead of a library, because cards only change column and are not reordered. The button stays: these events do not work with a keyboard or reliably on phones. The cost is that text on a card can no longer be selected with the mouse.
 - **Instant move with rollback:** The working version of the question above. Moving is the most common action on the board, and waiting 1 second each time would be tiring.
-- **30 cards per column at first:** 200 cards at once are too much to scan. Cards are sorted by due date, so the first 30 are the most urgent ones, and "Show more" adds the next 30. The column title still shows the real total. I did not limit how many tasks a person can have: in the given data every member already has more than 30 open tasks, so nobody could be given a new one.
+- **10 cards per column at first:** 200 cards at once are too much to scan; I tried 30 per column and it still felt crowded. Cards are sorted by due date, so the first 10 are the most urgent ones, and "Show more" adds the next 10. The column title still shows the real total, and all 200 records stay in the data. The cost is that some late tasks are behind the button. I did not limit how many tasks a person can have: in the given data every member already has more than 30 open tasks, so nobody could be given a new one.
 - **Filters in the address bar:** A link such as `?assignee=2&priority=high` can be shared with the team, and filters survive a refresh. The browser's `URLSearchParams` was enough, so I added no library.
 - **TypeScript:** Types such as `assigneeId: number | null` made the compiler insist on handling the empty fields in the data.
 
