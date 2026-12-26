@@ -1,4 +1,3 @@
-import { useEffect, useRef } from 'react'
 import { daysLate, formatDueDate, isOverdue } from '../domain/dueDate.ts'
 import { UNASSIGNED_LABEL } from '../domain/labels.ts'
 import { checkMove } from '../domain/moveRules.ts'
@@ -13,8 +12,6 @@ type Props = {
   assigneeName: string | undefined
   today: string
   isSaving: boolean
-  /** Yeni eklenen kart: uzun listede kaybolmasın diye odağı alır. */
-  focusOnMount: boolean
   onMove: () => void
   onToggleSubtask: (subtaskId: number) => void
 }
@@ -24,21 +21,13 @@ export function TaskCard({
   assigneeName,
   today,
   isSaving,
-  focusOnMount,
   onMove,
   onToggleSubtask,
 }: Props) {
-  const cardRef = useRef<HTMLElement>(null)
-
-  useEffect(() => {
-    if (focusOnMount) cardRef.current?.focus()
-  }, [focusOnMount])
-
   const overdue = isOverdue(task, today)
 
   return (
     <article
-      ref={cardRef}
       id={cardId(task.id)}
       tabIndex={-1}
       aria-labelledby={`${cardId(task.id)}-title`}

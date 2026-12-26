@@ -13,7 +13,6 @@ type Props = {
   /** Telefonda görünen sütun. Geniş ekranda üç sütun da görünür. */
   selectedStatus: Status
   onSelectStatus: (status: Status) => void
-  lastAddedId: number | null
   /** Görev gerçekten taşındıysa true döner. */
   onMove: (task: Task) => boolean
   onToggleSubtask: (taskId: number, subtaskId: number) => void
@@ -26,7 +25,6 @@ export function Board({
   today,
   selectedStatus,
   onSelectStatus,
-  lastAddedId,
   onMove,
   onToggleSubtask,
 }: Props) {
@@ -84,7 +82,6 @@ export function Board({
                     assigneeName={users.find((user) => user.id === task.assigneeId)?.name}
                     today={today}
                     isSaving={savingIds.includes(task.id)}
-                    focusOnMount={task.id === lastAddedId}
                     onMove={() => moveAndKeepFocus(column.tasks, index)}
                     onToggleSubtask={(subtaskId) => onToggleSubtask(task.id, subtaskId)}
                   />

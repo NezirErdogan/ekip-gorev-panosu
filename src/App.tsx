@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import styles from './App.module.css'
 import { Board } from './components/Board.tsx'
 import { LoadErrorMessage, LoadingMessage, NoResultsMessage } from './components/BoardStatus.tsx'
+import { cardId } from './components/cardId.ts'
 import { FilterBar } from './components/FilterBar.tsx'
 import { NewTaskDialog } from './components/NewTaskDialog.tsx'
 import { Notices } from './components/Notices.tsx'
@@ -23,6 +24,11 @@ export function App() {
   const [lastAddedId, setLastAddedId] = useState<number | null>(null)
   const today = todayIso()
   const visibleTasks = filterTasks(board.tasks, filters)
+
+  // Yeni kart 100+ görevlik listede kaybolmasın: ekrana gelir ve klavye odağını alır.
+  useEffect(() => {
+    if (lastAddedId !== null) document.getElementById(cardId(lastAddedId))?.focus()
+  }, [lastAddedId])
 
   function clearFilters() {
     setFilters(EMPTY_FILTERS)
@@ -72,7 +78,7 @@ export function App() {
       <header className={styles.header}>
         <div>
           <h1>Ekip Görev Panosu</h1>
-          <p>Görevler tek yönde ilerler: To Do → In Progress → Done</p>
+          <p>Görevler tek yönde ilerler: To&nbsp;Do → In&nbsp;Progress → Done</p>
         </div>
         {board.phase === 'ready' && (
           <button
@@ -105,7 +111,6 @@ export function App() {
               today={today}
               selectedStatus={selectedStatus}
               onSelectStatus={setSelectedStatus}
-              lastAddedId={lastAddedId}
               onMove={handleMove}
               onToggleSubtask={board.toggleSubtask}
             />
