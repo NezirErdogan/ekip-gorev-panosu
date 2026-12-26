@@ -1,0 +1,90 @@
+.card {
+  display: grid;
+  gap: 8px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  scroll-margin: 72px 0 16px;
+}
+
+.card:focus {
+  outline: 3px solid var(--accent);
+  outline-offset: 1px;
+}
+
+.overdue {
+  border-color: var(--danger);
+}
+
+/* Uzun başlıklar ve boşluksuz bağlantılar kartı taşırmasın. */
+.title {
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.assignee {
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.unassigned {
+  font-style: italic;
+}
+
+.late {
+  padding: 1px 8px;
+  border-radius: 4px;
+  background: var(--danger-tint);
+  color: var(--danger);
+  font-weight: 600;
+}
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reason {
+  flex: 1 1 120px;
+  font-size: 0.875rem;
+  color: var(--ink-soft);
+}
+
+.move {
+  min-height: 40px;
+  margin-left: auto;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-tint);
+  color: var(--accent-strong);
+  font-size: 0.9375rem;
+  font-weight: 600;
+}
+
+.move:hover {
+  background: var(--accent);
+  color: #fff;
+}
+
+.move[aria-disabled='true'] {
+  border-color: var(--line);
+  background: var(--surface-muted);
+  color: var(--ink-soft);
+  cursor: not-allowed;
+}

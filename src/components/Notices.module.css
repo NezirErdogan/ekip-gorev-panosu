@@ -1,0 +1,50 @@
+.region {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  left: 16px;
+  z-index: 2;
+  display: grid;
+  gap: 8px;
+  max-width: 480px;
+  margin: 0 auto;
+  pointer-events: none;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 6px 6px 16px;
+  border-radius: var(--radius);
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 6px 20px rgb(20 32 30 / 0.28);
+  pointer-events: auto;
+}
+
+.error {
+  background: var(--danger);
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  overflow-wrap: anywhere;
+}
+
+.notice button {
+  flex: none;
+  min-height: 40px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.16);
+  color: inherit;
+  font-weight: 600;
+}
+
+.notice button:focus-visible {
+  outline-color: #fff;
+}
